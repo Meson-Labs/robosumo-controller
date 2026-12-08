@@ -1,0 +1,19 @@
+{
+  "name": "RoboSumo-S3 BLE Controller",
+  "short_name": "RoboSumo",
+  "description": "Offline Web Bluetooth controller for ESP32-S3 RoboSumo bot",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

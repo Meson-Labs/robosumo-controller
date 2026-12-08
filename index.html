@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>RoboSumo-S3 BLE Controller</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 100%;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      display: inline-block;
+    }
+
+    .dot.connected { background: var(--green); }
+    .dot.connecting { background: var(--amber); }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    #connectBtn {
+      background: var(--accent);
+      color: #082f49;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    #connectBtn.connected {
+      background: #475569;
+      color: var(--text);
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .card .label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .card .value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+      color: #082f49;
+    }
+
+    .control-area {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+    }
+
+    /* Joystick */
+    #joystickZone {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #0f172a 0%, #1e293b 70%);
+      border: 2px solid #475569;
+      position: relative;
+      touch-action: none;
+    }
+
+    #joystickKnob {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #38bdf8, #0284c7);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* D-Pad */
+    #dpadZone {
+      display: none;
+      grid-template-columns: repeat(3, 78px);
+      grid-template-rows: repeat(3, 72px);
+      gap: 10px;
+    }
+
+    .dpad-btn {
+      background: #334155;
+      font-size: 1.35rem;
+      border: 1px solid #475569;
+    }
+
+    .dpad-btn:active, .dpad-btn.pressed {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    #boostBtn {
+      background: var(--amber);
+      color: #451a03;
+      padding: 16px;
+      font-size: 1rem;
+    }
+
+    #boostBtn.pressed {
+      background: #fde047;
+    }
+
+    #estopBtn {
+      background: var(--red);
+      color: #fff;
+      padding: 16px;
+      font-size: 1rem;
+    }
+
+    .settings {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .invert-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .invert-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-wrap">
+        <h1>RoboSumo-S3</h1>
+        <div class="status">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">Disconnected</span>
+        </div>
+      </div>
+      <button id="connectBtn">Connect BLE</button>
+    </header>
+
+    <div class="telemetry">
+      <div class="card">
+        <div class="label">Left Motor</div>
+        <div class="value" id="leftVal">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Right Motor</div>
+        <div class="value" id="rightVal">0</div>
+      </div>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tabJoy">Joystick</button>
+      <button class="tab-btn" id="tabDpad">D-Pad</button>
+    </div>
+
+    <div class="control-area">
+      <div id="joystickZone">
+        <div id="joystickKnob"></div>
+      </div>
+
+      <div id="dpadZone">
+        <div></div>
+        <button class="dpad-btn" data-dir="F">&#9650;</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="L">&#9664;</button>
+        <button class="dpad-btn" data-dir="S">&#9632;</button>
+        <button class="dpad-btn" data-dir="R">&#9654;</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="B">&#9660;</button>
+        <div></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="boostBtn">HOLD: 100% RAM</button>
+      <button id="estopBtn">E-STOP</button>
+    </div>
+
+    <div class="settings">
+      <div class="slider-row">
+        <span>Max Speed</span>
+        <input type="range" id="speedSlider" min="30" max="100" value="75" />
+        <strong id="speedLabel">75%</strong>
+      </div>
+      <div class="invert-row">
+        <label><input type="checkbox" id="invLeft" /> Invert Left</label>
+        <label><input type="checkbox" id="invRight" /> Invert Right</label>
+      </div>
+    </div>
+
+    <div class="hint">
+      Open in <strong>Chrome (Android)</strong> or <strong>Bluefy (iOS)</strong> over HTTPS or localhost.
+      Heartbeat runs every 100 ms; bot auto-stops after 500 ms if signal drops.
+    </div>
+  </div>
+
+  <script>
+    const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const CHAR_RX_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+
+    let bleDevice = null;
+    let rxChar = null;
+    let writing = false;
+    let heartbeatTimer = null;
+
+    let cmdLeft = 0;
+    let cmdRight = 0;
+    let boostActive = false;
+
+    const encoder = new TextEncoder();
+
+    const connectBtn = document.getElementById("connectBtn");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const leftVal = document.getElementById("leftVal");
+    const rightVal = document.getElementById("rightVal");
+    const speedSlider = document.getElementById("speedSlider");
+    const speedLabel = document.getElementById("speedLabel");
+    const invLeft = document.getElementById("invLeft");
+    const invRight = document.getElementById("invRight");
+    const boostBtn = document.getElementById("boostBtn");
+    const estopBtn = document.getElementById("estopBtn");
+
+    const tabJoy = document.getElementById("tabJoy");
+    const tabDpad = document.getElementById("tabDpad");
+    const joystickZone = document.getElementById("joystickZone");
+    const joystickKnob = document.getElementById("joystickKnob");
+    const dpadZone = document.getElementById("dpadZone");
+
+    function setStatus(state, text) {
+      statusDot.className = "dot " + state;
+      statusText.textContent = text;
+      connectBtn.textContent = state === "connected" ? "Disconnect" : "Connect BLE";
+      connectBtn.classList.toggle("connected", state === "connected");
+    }
+
+    async function sendCommand(l, r) {
+      const finalL = invLeft.checked ? -l : l;
+      const finalR = invRight.checked ? -r : r;
+      leftVal.textContent = finalL;
+      rightVal.textContent = finalR;
+
+      if (!rxChar || writing) return;
+      writing = true;
+      try {
+        const data = encoder.encode(`M,${finalL},${finalR}\n`);
+        if (rxChar.writeValueWithoutResponse) {
+          await rxChar.writeValueWithoutResponse(data);
+        } else {
+          await rxChar.writeValue(data);
+        }
+      } catch (err) {
+        // Ignore transient GATT busy errors; next heartbeat retries
+      } finally {
+        writing = false;
+      }
+    }
+
+    function setMotors(l, r) {
+      cmdLeft = Math.max(-255, Math.min(255, Math.round(l)));
+      cmdRight = Math.max(-255, Math.min(255, Math.round(r)));
+      sendCommand(cmdLeft, cmdRight);
+    }
+
+    function stopMotors() {
+      boostActive = false;
+      boostBtn.classList.remove("pressed");
+      setMotors(0, 0);
+    }
+
+    function getMaxPwm() {
+      return boostActive ? 255 : Math.round((Number(speedSlider.value) / 100) * 255);
+    }
+
+    // ---------- BLE Connection ----------
+    connectBtn.addEventListener("click", async () => {
+      if (bleDevice && bleDevice.gatt.connected) {
+        stopMotors();
+        bleDevice.gatt.disconnect();
+        return;
+      }
+
+      if (!navigator.bluetooth) {
+        alert("Web Bluetooth is not supported in this browser. Use Chrome on Android (via HTTPS) or Bluefy on iOS.");
+        return;
+      }
+
+      try {
+        setStatus("connecting", "Scanning...");
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: "RoboSumo" }, { services: [SERVICE_UUID] }],
+          optionalServices: [SERVICE_UUID]
+        });
+
+        bleDevice.addEventListener("gattserverdisconnected", () => {
+          rxChar = null;
+          clearInterval(heartbeatTimer);
+          heartbeatTimer = null;
+          setStatus("", "Disconnected");
+          leftVal.textContent = "0";
+          rightVal.textContent = "0";
+        });
+
+        setStatus("connecting", "Connecting...");
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        rxChar = await service.getCharacteristic(CHAR_RX_UUID);
+
+        setStatus("connected", "Connected: " + (bleDevice.name || "RoboSumo-S3"));
+
+        // 100 ms heartbeat keeps the ESP32 500 ms failsafe alive
+        heartbeatTimer = setInterval(() => {
+          sendCommand(cmdLeft, cmdRight);
+        }, 100);
+      } catch (err) {
+        setStatus("", "Disconnected");
+        if (err.name !== "NotFoundError") {
+          alert("BLE Error: " + err.message);
+        }
+      }
+    });
+
+    // ---------- Mode Switching ----------
+    tabJoy.addEventListener("click", () => {
+      stopMotors();
+      tabJoy.classList.add("active");
+      tabDpad.classList.remove("active");
+      joystickZone.style.display = "block";
+      dpadZone.style.display = "none";
+    });
+
+    tabDpad.addEventListener("click", () => {
+      stopMotors();
+      tabDpad.classList.add("active");
+      tabJoy.classList.remove("active");
+      joystickZone.style.display = "none";
+      dpadZone.style.display = "grid";
+    });
+
+    // ---------- Speed Slider ----------
+    speedSlider.addEventListener("input", () => {
+      speedLabel.textContent = speedSlider.value + "%";
+    });
+
+    // ---------- Virtual Joystick (Arcade Mixing) ----------
+    let joyPointerId = null;
+    const maxRadius = 70;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = joystickZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+
+      joystickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+
+      // Normalize to [-1, 1] with small deadzone
+      let turn = dx / maxRadius;
+      let throttle = -dy / maxRadius;
+      if (Math.abs(turn) < 0.1) turn = 0;
+      if (Math.abs(throttle) < 0.1) throttle = 0;
+
+      const maxPwm = getMaxPwm();
+      const left = Math.max(-1, Math.min(1, throttle + turn)) * maxPwm;
+      const right = Math.max(-1, Math.min(1, throttle - turn)) * maxPwm;
+      setMotors(left, right);
+    }
+
+    function resetJoystick() {
+      joyPointerId = null;
+      joystickKnob.style.transform = "translate(-50%, -50%)";
+      setMotors(0, 0);
+    }
+
+    joystickZone.addEventListener("pointerdown", (e) => {
+      joyPointerId = e.pointerId;
+      joystickZone.setPointerCapture(e.pointerId);
+      updateJoystick(e.clientX, e.clientY);
+    });
+
+    joystickZone.addEventListener("pointermove", (e) => {
+      if (e.pointerId === joyPointerId) {
+        updateJoystick(e.clientX, e.clientY);
+      }
+    });
+
+    joystickZone.addEventListener("pointerup", (e) => {
+      if (e.pointerId === joyPointerId) resetJoystick();
+    });
+
+    joystickZone.addEventListener("pointercancel", (e) => {
+      if (e.pointerId === joyPointerId) resetJoystick();
+    });
+
+    // ---------- D-Pad Controls ----------
+    document.querySelectorAll(".dpad-btn").forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const start = (e) => {
+        e.preventDefault();
+        btn.classList.add("pressed");
+        const p = getMaxPwm();
+        if (dir === "F") setMotors(p, p);
+        else if (dir === "B") setMotors(-p, -p);
+        else if (dir === "L") setMotors(-p, p);
+        else if (dir === "R") setMotors(p, -p);
+        else setMotors(0, 0);
+      };
+      const end = (e) => {
+        e.preventDefault();
+        btn.classList.remove("pressed");
+        setMotors(0, 0);
+      };
+      btn.addEventListener("pointerdown", start);
+      btn.addEventListener("pointerup", end);
+      btn.addEventListener("pointerleave", end);
+      btn.addEventListener("pointercancel", end);
+    });
+
+    // ---------- Ram Boost & E-STOP ----------
+    boostBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      boostActive = true;
+      boostBtn.classList.add("pressed");
+      setMotors(255, 255);
+    });
+
+    const releaseBoost = (e) => {
+      e.preventDefault();
+      if (boostActive) {
+        boostActive = false;
+        boostBtn.classList.remove("pressed");
+        setMotors(0, 0);
+      }
+    };
+    boostBtn.addEventListener("pointerup", releaseBoost);
+    boostBtn.addEventListener("pointercancel", releaseBoost);
+    boostBtn.addEventListener("pointerleave", releaseBoost);
+
+    estopBtn.addEventListener("click", stopMotors);
+    window.addEventListener("blur", stopMotors);
+
+    // Register Service Worker for 100% offline use at the venue
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

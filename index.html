@@ -40,12 +40,12 @@
     }
 
     .app {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       min-height: 100%;
     }
 
@@ -115,29 +115,29 @@
     .telemetry {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 8px 12px;
       text-align: center;
     }
 
     .card .label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.6px;
     }
 
     .card .value {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .mode-tabs {
@@ -149,8 +149,8 @@
     .tab-btn {
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 10px;
-      font-size: 0.9rem;
+      padding: 9px;
+      font-size: 0.88rem;
       color: var(--muted);
     }
 
@@ -164,17 +164,17 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 260px;
+      min-height: 236px;
     }
 
     /* Joystick */
     #joystickZone {
-      width: 220px;
-      height: 220px;
+      width: 210px;
+      height: 210px;
       border-radius: 50%;
       background: radial-gradient(circle at center, #0f172a 0%, #1e293b 70%);
       border: 2px solid #475569;
@@ -183,8 +183,8 @@
     }
 
     #joystickKnob {
-      width: 78px;
-      height: 78px;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
       background: linear-gradient(145deg, #38bdf8, #0284c7);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -198,14 +198,14 @@
     /* D-Pad */
     #dpadZone {
       display: none;
-      grid-template-columns: repeat(3, 78px);
-      grid-template-rows: repeat(3, 72px);
-      gap: 10px;
+      grid-template-columns: repeat(3, 76px);
+      grid-template-rows: repeat(3, 66px);
+      gap: 9px;
     }
 
     .dpad-btn {
       background: #334155;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       border: 1px solid #475569;
     }
 
@@ -214,17 +214,37 @@
       color: #082f49;
     }
 
+    /* Micro-Nudge Row */
+    .nudge-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .nudge-btn {
+      background: #1e293b;
+      border: 1.5px solid #38bdf8;
+      color: #38bdf8;
+      padding: 13px 10px;
+      font-size: 0.92rem;
+    }
+
+    .nudge-btn:active {
+      background: #38bdf8;
+      color: #082f49;
+    }
+
     .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     #boostBtn {
       background: var(--amber);
       color: #451a03;
-      padding: 16px;
-      font-size: 1rem;
+      padding: 15px;
+      font-size: 0.95rem;
     }
 
     #boostBtn.pressed {
@@ -234,8 +254,8 @@
     #estopBtn {
       background: var(--red);
       color: #fff;
-      padding: 16px;
-      font-size: 1rem;
+      padding: 15px;
+      font-size: 0.95rem;
     }
 
     .settings {
@@ -245,8 +265,8 @@
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      font-size: 0.88rem;
+      gap: 9px;
+      font-size: 0.84rem;
     }
 
     .slider-row {
@@ -254,6 +274,17 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .slider-row span {
+      min-width: 84px;
+      color: var(--muted);
+    }
+
+    .slider-row strong {
+      min-width: 46px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     input[type="range"] {
@@ -265,6 +296,7 @@
       display: flex;
       justify-content: space-between;
       color: var(--muted);
+      padding-top: 2px;
     }
 
     .invert-row label {
@@ -274,7 +306,7 @@
     }
 
     .hint {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
       text-align: center;
       line-height: 1.4;
@@ -306,7 +338,7 @@
     </div>
 
     <div class="mode-tabs">
-      <button class="tab-btn active" id="tabJoy">Joystick</button>
+      <button class="tab-btn active" id="tabJoy">Joystick (Expo)</button>
       <button class="tab-btn" id="tabDpad">D-Pad</button>
     </div>
 
@@ -328,6 +360,11 @@
       </div>
     </div>
 
+    <div class="nudge-row">
+      <button class="nudge-btn" id="nudgeLeftBtn">&#8634; Nudge L (~10&deg;)</button>
+      <button class="nudge-btn" id="nudgeRightBtn">Nudge R (~10&deg;) &#8635;</button>
+    </div>
+
     <div class="actions">
       <button id="boostBtn">HOLD: 100% RAM</button>
       <button id="estopBtn">E-STOP</button>
@@ -339,6 +376,16 @@
         <input type="range" id="speedSlider" min="30" max="100" value="75" />
         <strong id="speedLabel">75%</strong>
       </div>
+      <div class="slider-row">
+        <span>Nudge Pulse</span>
+        <input type="range" id="nudgeSlider" min="20" max="150" step="5" value="65" />
+        <strong id="nudgeLabel">65ms</strong>
+      </div>
+      <div class="slider-row">
+        <span>Drive Trim</span>
+        <input type="range" id="trimSlider" min="-15" max="15" step="1" value="0" />
+        <strong id="trimLabel">0%</strong>
+      </div>
       <div class="invert-row">
         <label><input type="checkbox" id="invLeft" /> Invert Left</label>
         <label><input type="checkbox" id="invRight" /> Invert Right</label>
@@ -346,8 +393,7 @@
     </div>
 
     <div class="hint">
-      Open in <strong>Chrome (Android)</strong> or <strong>Bluefy (iOS)</strong> over HTTPS or localhost.
-      Heartbeat runs every 100 ms; bot auto-stops after 500 ms if signal drops.
+      Active braking holds the bot on release. E-STOP disables drivers. Settings auto-save offline.
     </div>
   </div>
 
@@ -371,10 +417,18 @@
     const statusText = document.getElementById("statusText");
     const leftVal = document.getElementById("leftVal");
     const rightVal = document.getElementById("rightVal");
+
     const speedSlider = document.getElementById("speedSlider");
     const speedLabel = document.getElementById("speedLabel");
+    const nudgeSlider = document.getElementById("nudgeSlider");
+    const nudgeLabel = document.getElementById("nudgeLabel");
+    const trimSlider = document.getElementById("trimSlider");
+    const trimLabel = document.getElementById("trimLabel");
     const invLeft = document.getElementById("invLeft");
     const invRight = document.getElementById("invRight");
+
+    const nudgeLeftBtn = document.getElementById("nudgeLeftBtn");
+    const nudgeRightBtn = document.getElementById("nudgeRightBtn");
     const boostBtn = document.getElementById("boostBtn");
     const estopBtn = document.getElementById("estopBtn");
 
@@ -384,6 +438,44 @@
     const joystickKnob = document.getElementById("joystickKnob");
     const dpadZone = document.getElementById("dpadZone");
 
+    // ---------- Persist Tuning Locally ----------
+    function loadSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem("robosumo_settings") || "{}");
+        if (s.speed !== undefined) speedSlider.value = s.speed;
+        if (s.nudge !== undefined) nudgeSlider.value = s.nudge;
+        if (s.trim !== undefined) trimSlider.value = s.trim;
+        if (s.invLeft !== undefined) invLeft.checked = s.invLeft;
+        if (s.invRight !== undefined) invRight.checked = s.invRight;
+      } catch (_) {}
+      updateLabels();
+    }
+
+    function saveSettings() {
+      updateLabels();
+      try {
+        localStorage.setItem("robosumo_settings", JSON.stringify({
+          speed: Number(speedSlider.value),
+          nudge: Number(nudgeSlider.value),
+          trim: Number(trimSlider.value),
+          invLeft: invLeft.checked,
+          invRight: invRight.checked
+        }));
+      } catch (_) {}
+    }
+
+    function updateLabels() {
+      speedLabel.textContent = speedSlider.value + "%";
+      nudgeLabel.textContent = nudgeSlider.value + "ms";
+      const t = Number(trimSlider.value);
+      trimLabel.textContent = (t > 0 ? "+" : "") + t + "%";
+    }
+
+    [speedSlider, nudgeSlider, trimSlider].forEach((el) => el.addEventListener("input", saveSettings));
+    [invLeft, invRight].forEach((el) => el.addEventListener("change", saveSettings));
+    loadSettings();
+
+    // ---------- BLE Helpers ----------
     function setStatus(state, text) {
       statusDot.className = "dot " + state;
       statusText.textContent = text;
@@ -391,54 +483,81 @@
       connectBtn.classList.toggle("connected", state === "connected");
     }
 
-    async function sendCommand(l, r) {
-      const finalL = invLeft.checked ? -l : l;
-      const finalR = invRight.checked ? -r : r;
-      leftVal.textContent = finalL;
-      rightVal.textContent = finalR;
-
+    async function sendRaw(text) {
       if (!rxChar || writing) return;
       writing = true;
       try {
-        const data = encoder.encode(`M,${finalL},${finalR}\n`);
+        const data = encoder.encode(text);
         if (rxChar.writeValueWithoutResponse) {
           await rxChar.writeValueWithoutResponse(data);
         } else {
           await rxChar.writeValue(data);
         }
-      } catch (err) {
+      } catch (_) {
         // Ignore transient GATT busy errors; next heartbeat retries
       } finally {
         writing = false;
       }
     }
 
+    function applyTrim(l, r) {
+      const trim = Number(trimSlider.value) / 100; // -0.15..+0.15
+      // Positive trim slows right motor slightly (steers right); negative slows left
+      if (trim > 0) r = Math.round(r * (1 - trim));
+      else if (trim < 0) l = Math.round(l * (1 + trim));
+      return [l, r];
+    }
+
+    function sendMotors(l, r) {
+      let [tl, tr] = applyTrim(l, r);
+      const finalL = invLeft.checked ? -tl : tl;
+      const finalR = invRight.checked ? -tr : tr;
+      leftVal.textContent = finalL;
+      rightVal.textContent = finalR;
+      sendRaw(`M,${finalL},${finalR}\n`);
+    }
+
     function setMotors(l, r) {
       cmdLeft = Math.max(-255, Math.min(255, Math.round(l)));
       cmdRight = Math.max(-255, Math.min(255, Math.round(r)));
-      sendCommand(cmdLeft, cmdRight);
+      sendMotors(cmdLeft, cmdRight);
     }
 
-    function stopMotors() {
+    function brakeStop() {
       boostActive = false;
       boostBtn.classList.remove("pressed");
       setMotors(0, 0);
+    }
+
+    function estopAll() {
+      boostActive = false;
+      boostBtn.classList.remove("pressed");
+      cmdLeft = 0;
+      cmdRight = 0;
+      leftVal.textContent = "0";
+      rightVal.textContent = "0";
+      sendRaw("E\n");
     }
 
     function getMaxPwm() {
       return boostActive ? 255 : Math.round((Number(speedSlider.value) / 100) * 255);
     }
 
+    // Cubic Expo curve: fine control near center, full power at edges
+    function applyExpo(v) {
+      return 0.3 * v + 0.7 * v * v * v;
+    }
+
     // ---------- BLE Connection ----------
     connectBtn.addEventListener("click", async () => {
       if (bleDevice && bleDevice.gatt.connected) {
-        stopMotors();
+        estopAll();
         bleDevice.gatt.disconnect();
         return;
       }
 
       if (!navigator.bluetooth) {
-        alert("Web Bluetooth is not supported in this browser. Use Chrome on Android (via HTTPS) or Bluefy on iOS.");
+        alert("Web Bluetooth is not supported in this browser. Use Chrome on Android (HTTPS) or Bluefy on iOS.");
         return;
       }
 
@@ -467,7 +586,7 @@
 
         // 100 ms heartbeat keeps the ESP32 500 ms failsafe alive
         heartbeatTimer = setInterval(() => {
-          sendCommand(cmdLeft, cmdRight);
+          sendMotors(cmdLeft, cmdRight);
         }, 100);
       } catch (err) {
         setStatus("", "Disconnected");
@@ -479,7 +598,7 @@
 
     // ---------- Mode Switching ----------
     tabJoy.addEventListener("click", () => {
-      stopMotors();
+      brakeStop();
       tabJoy.classList.add("active");
       tabDpad.classList.remove("active");
       joystickZone.style.display = "block";
@@ -487,21 +606,16 @@
     });
 
     tabDpad.addEventListener("click", () => {
-      stopMotors();
+      brakeStop();
       tabDpad.classList.add("active");
       tabJoy.classList.remove("active");
       joystickZone.style.display = "none";
       dpadZone.style.display = "grid";
     });
 
-    // ---------- Speed Slider ----------
-    speedSlider.addEventListener("input", () => {
-      speedLabel.textContent = speedSlider.value + "%";
-    });
-
-    // ---------- Virtual Joystick (Arcade Mixing) ----------
+    // ---------- Virtual Joystick (Expo + 65% Turn Scaling) ----------
     let joyPointerId = null;
-    const maxRadius = 70;
+    const maxRadius = 68;
 
     function updateJoystick(clientX, clientY) {
       const rect = joystickZone.getBoundingClientRect();
@@ -518,11 +632,13 @@
 
       joystickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
 
-      // Normalize to [-1, 1] with small deadzone
-      let turn = dx / maxRadius;
-      let throttle = -dy / maxRadius;
-      if (Math.abs(turn) < 0.1) turn = 0;
-      if (Math.abs(throttle) < 0.1) throttle = 0;
+      let rawTurn = dx / maxRadius;
+      let rawThrottle = -dy / maxRadius;
+      if (Math.abs(rawTurn) < 0.08) rawTurn = 0;
+      if (Math.abs(rawThrottle) < 0.08) rawThrottle = 0;
+
+      const throttle = applyExpo(rawThrottle);
+      const turn = applyExpo(rawTurn) * 0.72; // Slightly tamer turning for accurate aiming
 
       const maxPwm = getMaxPwm();
       const left = Math.max(-1, Math.min(1, throttle + turn)) * maxPwm;
@@ -543,9 +659,7 @@
     });
 
     joystickZone.addEventListener("pointermove", (e) => {
-      if (e.pointerId === joyPointerId) {
-        updateJoystick(e.clientX, e.clientY);
-      }
+      if (e.pointerId === joyPointerId) updateJoystick(e.clientX, e.clientY);
     });
 
     joystickZone.addEventListener("pointerup", (e) => {
@@ -565,8 +679,8 @@
         const p = getMaxPwm();
         if (dir === "F") setMotors(p, p);
         else if (dir === "B") setMotors(-p, -p);
-        else if (dir === "L") setMotors(-p, p);
-        else if (dir === "R") setMotors(p, -p);
+        else if (dir === "L") setMotors(-p * 0.75, p * 0.75);
+        else if (dir === "R") setMotors(p * 0.75, -p * 0.75);
         else setMotors(0, 0);
       };
       const end = (e) => {
@@ -578,6 +692,30 @@
       btn.addEventListener("pointerup", end);
       btn.addEventListener("pointerleave", end);
       btn.addEventListener("pointercancel", end);
+    });
+
+    // ---------- Timed Micro-Nudge (~10 deg Spin in Place on ESP32) ----------
+    function sendNudge(dir) {
+      cmdLeft = 0;
+      cmdRight = 0;
+      const ms = Number(nudgeSlider.value);
+      const pwm = Math.round(Math.max(110, getMaxPwm() * 0.65));
+      // If both motors are inverted, flip nudge direction
+      let actualDir = dir;
+      if (invLeft.checked && invRight.checked) {
+        actualDir = dir === "L" ? "R" : "L";
+      }
+      sendRaw(`N,${actualDir},${ms},${pwm}\n`);
+    }
+
+    nudgeLeftBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      sendNudge("L");
+    });
+
+    nudgeRightBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      sendNudge("R");
     });
 
     // ---------- Ram Boost & E-STOP ----------
@@ -600,8 +738,8 @@
     boostBtn.addEventListener("pointercancel", releaseBoost);
     boostBtn.addEventListener("pointerleave", releaseBoost);
 
-    estopBtn.addEventListener("click", stopMotors);
-    window.addEventListener("blur", stopMotors);
+    estopBtn.addEventListener("click", estopAll);
+    window.addEventListener("blur", brakeStop);
 
     // Register Service Worker for 100% offline use at the venue
     if ("serviceWorker" in navigator) {

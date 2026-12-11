@@ -1,4 +1,4 @@
-const CACHE_NAME = "robosumo-s3-v2";
+const CACHE_NAME = "robosumo-s3-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -22,8 +22,15 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first so updates from GitHub Pages load immediately, with offline cache fallback
 self.addEventListener("fetch", (event) => {
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((resp) => {
+        const copy = resp.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return resp;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

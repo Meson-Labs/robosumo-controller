@@ -549,6 +549,47 @@
     }
 
     // ---------- BLE Connection ----------
+    async function sleep(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+
+    async function discoverRxCharacteristic(server) {
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          if (attempt > 1) {
+            setStatus("connecting", `Discovering service (${attempt}/3)...`);
+            await sleep(300);
+          }
+          let service = null;
+          try {
+            service = await server.getPrimaryService(SERVICE_UUID);
+          } catch (e) {
+            // Fallback for browsers (e.g., Bluefy) that return uppercase UUIDs or need full list
+            if (server.getPrimaryServices) {
+              const services = await server.getPrimaryServices();
+              service = services.find((s) => (s.uuid || "").toLowerCase() === SERVICE_UUID) || null;
+            }
+            if (!service) throw e;
+          }
+
+          try {
+            return await service.getCharacteristic(CHAR_RX_UUID);
+          } catch (e) {
+            if (service.getCharacteristics) {
+              const chars = await service.getCharacteristics();
+              const found = chars.find((c) => (c.uuid || "").toLowerCase() === CHAR_RX_UUID);
+              if (found) return found;
+            }
+            throw e;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr;
+    }
+
     connectBtn.addEventListener("click", async () => {
       if (bleDevice && bleDevice.gatt.connected) {
         estopAll();
@@ -557,42 +598,69 @@
       }
 
       if (!navigator.bluetooth) {
-        alert("Web Bluetooth is not supported in this browser. Use Chrome on Android (HTTPS) or Bluefy on iOS.");
+        const msg = "Web Bluetooth is not supported in this browser. Use Chrome on Android (HTTPS) or Bluefy on iOS.";
+        setStatus("", msg);
+        alert(msg);
         return;
       }
 
+      let step = "scan";
+      let connectFailed = false;
       try {
         setStatus("connecting", "Scanning...");
-        bleDevice = await navigator.bluetooth.requestDevice({
-          filters: [{ namePrefix: "RoboSumo" }, { services: [SERVICE_UUID] }],
-          optionalServices: [SERVICE_UUID]
-        });
+        try {
+          bleDevice = await navigator.bluetooth.requestDevice({
+            filters: [{ namePrefix: "RoboSumo" }, { services: [SERVICE_UUID] }],
+            optionalServices: [SERVICE_UUID]
+          });
+        } catch (scanErr) {
+          setStatus("", "Disconnected");
+          if (scanErr.name !== "NotFoundError" && scanErr.name !== "AbortError") {
+            setStatus("", `Scan error: ${scanErr.message}`);
+            alert("BLE Scan Error: " + scanErr.message);
+          }
+          return;
+        }
 
-        bleDevice.addEventListener("gattserverdisconnected", () => {
+        bleDevice.ongattserverdisconnected = () => {
           rxChar = null;
           clearInterval(heartbeatTimer);
           heartbeatTimer = null;
-          setStatus("", "Disconnected");
+          if (!connectFailed) {
+            setStatus("", "Disconnected");
+          }
           leftVal.textContent = "0";
           rightVal.textContent = "0";
-        });
+        };
 
-        setStatus("connecting", "Connecting...");
+        step = "gatt.connect";
+        setStatus("connecting", "Connecting GATT...");
         const server = await bleDevice.gatt.connect();
-        const service = await server.getPrimaryService(SERVICE_UUID);
-        rxChar = await service.getCharacteristic(CHAR_RX_UUID);
+
+        // Give the peripheral a brief moment to settle GATT table after connect
+        await sleep(200);
+
+        step = "discover";
+        setStatus("connecting", "Discovering service...");
+        rxChar = await discoverRxCharacteristic(server);
 
         setStatus("connected", "Connected: " + (bleDevice.name || "RoboSumo-S3"));
+
+        // Send an immediate stop/ready packet so the 500 ms failsafe stays happy
+        sendMotors(0, 0);
 
         // 100 ms heartbeat keeps the ESP32 500 ms failsafe alive
         heartbeatTimer = setInterval(() => {
           sendMotors(cmdLeft, cmdRight);
         }, 100);
       } catch (err) {
-        setStatus("", "Disconnected");
-        if (err.name !== "NotFoundError") {
-          alert("BLE Error: " + err.message);
+        connectFailed = true;
+        if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+          try { bleDevice.gatt.disconnect(); } catch (_) {}
         }
+        const detail = `${step}: ${err.name || "Error"} - ${err.message || err}`;
+        setStatus("", "Failed (" + detail + ")");
+        alert("BLE Error (" + detail + ")");
       }
     });
 
